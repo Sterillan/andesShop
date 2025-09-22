@@ -35,6 +35,18 @@ spring:
       secret: ${JWT_SECRET:mySecretKey123456789012345678901234567890}
       expiration: 86400000  # 24 hours in milliseconds
 
+# OpenAPI/Swagger Configuration
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    display-request-duration: true
+    show-extensions: true
+    show-common-extensions: true
+  show-actuator: true
+
 logging:
   level:
     org.hibernate.SQL: DEBUG

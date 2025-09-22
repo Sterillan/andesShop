@@ -8,6 +8,14 @@ import co.com.sterillan.web.dto.request.CreateProductRequest;
 import co.com.sterillan.web.dto.response.ApiResponse;
 import co.com.sterillan.web.dto.response.ProductResponse;
 import co.com.sterillan.web.mapper.WebProductMapper;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,6 +29,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/products")
 @CrossOrigin(origins = "*", maxAge = 3600)
+@Tag(name = "Products", description = "Endpoints para gestión de productos")
 public class ProductController {
     
     private static final Logger logger = LoggerFactory.getLogger(ProductController.class);
@@ -38,6 +47,51 @@ public class ProductController {
     }
     
     @PostMapping
+    @Operation(
+        summary = "Crear producto",
+        description = "Crea un nuevo producto en el catálogo. Requiere autenticación de administrador.",
+        security = @SecurityRequirement(name = "Bearer Authentication")
+    )
+    @ApiResponses(value = {
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "201",
+            description = "Producto creado exitosamente",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = ApiResponse.class),
+                examples = @ExampleObject(
+                    value = "{\n" +
+                           "  \"success\": true,\n" +
+                           "  \"message\": \"Product created successfully\",\n" +
+                           "  \"data\": {\n" +
+                           "    \"id\": \"123e4567-e89b-12d3-a456-426614174000\",\n" +
+                           "    \"name\": \"MacBook Pro 14\",\n" +
+                           "    \"description\": \"Laptop profesional con chip M3\",\n" +
+                           "    \"price\": 1999.99,\n" +
+                           "    \"currency\": \"USD\",\n" +
+                           "    \"category\": \"ELECTRONICS\",\n" +
+                           "    \"stockQuantity\": 50\n" +
+                           "  }\n" +
+                           "}"
+                )
+            )
+        ),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "400",
+            description = "Datos de entrada inválidos",
+            content = @Content(mediaType = "application/json")
+        ),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "401",
+            description = "No autorizado - Token requerido",
+            content = @Content(mediaType = "application/json")
+        ),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "500",
+            description = "Error interno del servidor",
+            content = @Content(mediaType = "application/json")
+        )
+    })
     public ResponseEntity<ApiResponse<ProductResponse>> createProduct(@Valid @RequestBody CreateProductRequest request) {
         try {
             logger.info("Creating new product: {}", request.getName());
@@ -71,6 +125,42 @@ public class ProductController {
     }
     
     @GetMapping
+    @Operation(
+        summary = "Listar todos los productos",
+        description = "Obtiene la lista completa de productos disponibles en el catálogo."
+    )
+    @ApiResponses(value = {
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "200",
+            description = "Lista de productos obtenida exitosamente",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = ApiResponse.class),
+                examples = @ExampleObject(
+                    value = "{\n" +
+                           "  \"success\": true,\n" +
+                           "  \"message\": null,\n" +
+                           "  \"data\": [\n" +
+                           "    {\n" +
+                           "      \"id\": \"123e4567-e89b-12d3-a456-426614174000\",\n" +
+                           "      \"name\": \"MacBook Pro 14\",\n" +
+                           "      \"description\": \"Laptop profesional con chip M3\",\n" +
+                           "      \"price\": 1999.99,\n" +
+                           "      \"currency\": \"USD\",\n" +
+                           "      \"category\": \"ELECTRONICS\",\n" +
+                           "      \"stockQuantity\": 50\n" +
+                           "    }\n" +
+                           "  ]\n" +
+                           "}"
+                )
+            )
+        ),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "500",
+            description = "Error interno del servidor",
+            content = @Content(mediaType = "application/json")
+        )
+    })
     public ResponseEntity<ApiResponse<List<ProductResponse>>> getAllProducts() {
         try {
             logger.info("Fetching all products");
@@ -91,11 +181,40 @@ public class ProductController {
     }
     
     @GetMapping("/search")
+    @Operation(
+        summary = "Buscar productos",
+        description = "Busca productos por diferentes criterios: nombre, categoría y rango de precios."
+    )
+    @ApiResponses(value = {
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "200",
+            description = "Búsqueda completada exitosamente",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = ApiResponse.class)
+            )
+        ),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "400",
+            description = "Parámetros de búsqueda inválidos",
+            content = @Content(mediaType = "application/json")
+        ),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "500",
+            description = "Error interno del servidor",
+            content = @Content(mediaType = "application/json")
+        )
+    })
     public ResponseEntity<ApiResponse<List<ProductResponse>>> searchProducts(
+            @Parameter(description = "Nombre del producto a buscar")
             @RequestParam(required = false) String name,
+            @Parameter(description = "Categoría del producto (ELECTRONICS, BOOKS, CLOTHING, etc.)")
             @RequestParam(required = false) String category,
+            @Parameter(description = "Precio mínimo")
             @RequestParam(required = false) Double minPrice,
+            @Parameter(description = "Precio máximo")
             @RequestParam(required = false) Double maxPrice,
+            @Parameter(description = "Moneda para filtro de precio", example = "USD")
             @RequestParam(defaultValue = "USD") String currency) {
         try {
             logger.info("Searching products with filters: name={}, category={}, minPrice={}, maxPrice={}", 
@@ -138,6 +257,38 @@ public class ProductController {
     }
     
     @GetMapping("/categories")
+    @Operation(
+        summary = "Obtener categorías",
+        description = "Obtiene la lista de todas las categorías de productos disponibles."
+    )
+    @ApiResponses(value = {
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "200",
+            description = "Lista de categorías obtenida exitosamente",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = ApiResponse.class),
+                examples = @ExampleObject(
+                    value = "{\n" +
+                           "  \"success\": true,\n" +
+                           "  \"message\": null,\n" +
+                           "  \"data\": [\n" +
+                           "    \"ELECTRONICS\",\n" +
+                           "    \"BOOKS\",\n" +
+                           "    \"CLOTHING\",\n" +
+                           "    \"HOME\",\n" +
+                           "    \"SPORTS\"\n" +
+                           "  ]\n" +
+                           "}"
+                )
+            )
+        ),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "500",
+            description = "Error interno del servidor",
+            content = @Content(mediaType = "application/json")
+        )
+    })
     public ResponseEntity<ApiResponse<List<String>>> getCategories() {
         try {
             List<String> categories = Arrays.stream(ProductCategory.values())

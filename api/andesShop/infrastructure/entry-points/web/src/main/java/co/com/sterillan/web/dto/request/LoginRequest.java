@@ -1,14 +1,18 @@
 package co.com.sterillan.web.dto.request;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
+@Schema(description = "Request para login de usuario")
 public class LoginRequest {
     
+    @Schema(description = "Email del usuario", example = "john.doe@example.com")
     @NotBlank(message = "Email is required")
     @Email(message = "Email must be valid")
     private String email;
-    
+
+    @Schema(description = "Contraseña del usuario", example = "password123")
     @NotBlank(message = "Password is required")
     private String password;
     

@@ -1,16 +1,19 @@
 dependencies {
     implementation project(':model')
     implementation project(':usecase')
-    
+
     // Spring Boot dependencies
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework:spring-context'
-    
+
+    // OpenAPI/Swagger dependencies
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.2.0'
+
     // Logging
     implementation 'org.slf4j:slf4j-api'
-    
+
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.security:spring-security-test'
     testImplementation 'com.fasterxml.jackson.core:jackson-databind'
