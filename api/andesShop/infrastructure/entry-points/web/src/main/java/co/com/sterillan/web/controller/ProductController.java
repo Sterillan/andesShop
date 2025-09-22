@@ -206,16 +206,21 @@ public class ProductController {
         )
     })
     public ResponseEntity<ApiResponse<List<ProductResponse>>> searchProducts(
-            @Parameter(description = "Nombre del producto a buscar")
-            @RequestParam(required = false) String name,
-            @Parameter(description = "Categoría del producto (ELECTRONICS, BOOKS, CLOTHING, etc.)")
-            @RequestParam(required = false) String category,
-            @Parameter(description = "Precio mínimo")
-            @RequestParam(required = false) Double minPrice,
-            @Parameter(description = "Precio máximo")
-            @RequestParam(required = false) Double maxPrice,
-            @Parameter(description = "Moneda para filtro de precio", example = "USD")
-            @RequestParam(defaultValue = "USD") String currency) {
+                @Parameter(description = "Nombre del producto a buscar")
+                @RequestParam(name = "name", required = false) String name,
+
+                @Parameter(description = "Categoría del producto (ELECTRONICS, BOOKS, CLOTHING, etc.)")
+                @RequestParam(name = "category", required = false) String category,
+
+                @Parameter(description = "Precio mínimo")
+                @RequestParam(name = "minPrice", required = false) Double minPrice,
+
+                @Parameter(description = "Precio máximo")
+                @RequestParam(name = "maxPrice", required = false) Double maxPrice,
+
+                @Parameter(description = "Moneda para filtro de precio", example = "USD")
+                @RequestParam(name = "currency", defaultValue = "USD") String currency
+        ) {
         try {
             logger.info("Searching products with filters: name={}, category={}, minPrice={}, maxPrice={}", 
                        name, category, minPrice, maxPrice);
