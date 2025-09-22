@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: andesShop
+    environment:
+      POSTGRES_DB: andesShop
+      POSTGRES_USER: andesShop
+      POSTGRES_PASSWORD: andes123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./deployment/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - andes-network
+
+  app:
+    build:
+      context: .
+      dockerfile: deployment/Dockerfile
+    container_name: andesShop
+    environment:
+      DB_USERNAME: andesShop
+      DB_PASSWORD: andes123
+      JWT_SECRET: myProductionSecretKey123456789012345678901234567890
+      SPRING_PROFILES_ACTIVE: docker
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+    networks:
+      - andes-network
+
+volumes:
+  postgres_data:
+
+networks:
+  andes-network:
+    driver: bridge

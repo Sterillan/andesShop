@@ -1,0 +1,27 @@
+pluginManagement {
+    repositories {
+        //mavenLocal()
+        //maven { url = '...' }
+        gradlePluginPortal()
+    }
+}
+
+buildCache {
+    local {
+        directory = new File(rootDir, 'build-cache')
+    }
+}
+
+rootProject.name = 'andesShop'
+
+include ':app-service'
+include ':model'
+include ':usecase'
+include ':jpa-repository'
+include ':web'
+
+project(':app-service').projectDir = file('./applications/app-service')
+project(':model').projectDir = file('./domain/model')
+project(':usecase').projectDir = file('./domain/usecase')
+project(':jpa-repository').projectDir = file('./infrastructure/driven-adapters/jpa-repository')
+project(':web').projectDir = file('./infrastructure/entry-points/web')
