@@ -66,14 +66,15 @@ El frontend utiliza una paleta de colores inspirada en la marca Blossom:
 - Node.js 20+
 - Java 17+
 - PostgreSQL
-- Maven
+- Gradle
 
 ### Backend (Puerto 8080)
 ```bash
 cd api/andesShop
 # Configurar base de datos PostgreSQL
 # Editar application.properties con los datos de conexión
-mvn spring-boot:run
+./gradlew build
+./gradlew bootRun
 ```
 
 ### Frontend (Puerto 3000)
@@ -189,7 +190,7 @@ npm run build  # Para verificar errores de compilación
 npm run dev    # Tailwind se regenera automáticamente
 ```
 
-## 👨‍💻 Desarrollado por
+## 👨‍💻 Desarrollado por Estefania Rios
 
 Este proyecto fue desarrollado siguiendo las mejores prácticas de desarrollo full-stack, implementando principios SOLID, arquitectura limpia y un diseño moderno y responsivo.
 
